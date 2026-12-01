@@ -124,6 +124,21 @@ function buildProject() {
   }
 }
 
+/**
+ * 发布产物自检：解包 tarball 校验 dependencies 里没有 file: / workspace: 协议、
+ * 依赖都能在 registry 解析，并在空目录真实安装一次。
+ */
+function verifyPublishManifest() {
+  info('校验发布产物（tarball 依赖协议 / registry 可解析性 / 空目录安装）...')
+  try {
+    exec('node ../../scripts/verify-publish-manifest.mjs --verify-registry --install')
+    success('发布产物自检通过')
+  } catch (err) {
+    error('发布产物自检失败：tarball 依赖含本地路径或有未发布依赖，已中止发布')
+    process.exit(1)
+  }
+}
+
 
 // 更新 package.json 版本
 function updatePackageVersion(newVersion: string) {
@@ -268,6 +283,7 @@ function main() {
   }
   
   buildProject()
+  verifyPublishManifest()
   updatePackageVersion(newVersion)
   createGitTag(newVersion)
   
