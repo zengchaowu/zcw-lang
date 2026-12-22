@@ -13,7 +13,7 @@ import { runDeployCosPrebuild, markCosDeploySucceeded } from './run-deploy-cos-p
 
 import { createRequire } from 'node:module'
 const __require = createRequire(import.meta.url)
-const { resolveBucketForPackage, resolveSiteHost, toDevHost, COS_REGION } =
+const { resolveBucketForPackage, resolveSiteHost, COS_REGION } =
   __require('../../../scripts/lib/zengchaowu-site.mjs')
 const { resolveDeployModeFromEnv, assertDeployableMode } =
   __require('../../../scripts/lib/deploy-mode.mjs')
@@ -39,7 +39,7 @@ function getSecret(type: SecretType) {
 
 function loadDeployEnv(): void {
   const cwd = process.cwd()
-  for (const name of ['.env.prod', '.env.dev', '.env']) {
+  for (const name of ['.env.prod', '.env']) {
     const envPath = path.join(cwd, name)
     if (fs.existsSync(envPath)) {
       dotenv.config({ path: envPath })
@@ -51,12 +51,9 @@ function loadDeployEnv(): void {
   let dir = cwd
   for (;;) {
     const apiEnvProd = path.join(dir, 'packages/api.zengchaowu.com/.env.prod')
-    const apiEnvDev = path.join(dir, 'packages/api.zengchaowu.com/.env.dev')
-    for (const envPath of [apiEnvProd, apiEnvDev]) {
-      if (fs.existsSync(envPath)) {
-        dotenv.config({ path: envPath })
-        if (getSecret('individual')) return
-      }
+    if (fs.existsSync(apiEnvProd)) {
+      dotenv.config({ path: apiEnvProd })
+      if (getSecret('individual')) return
     }
     const parent = path.dirname(dir)
     if (parent === dir) break
